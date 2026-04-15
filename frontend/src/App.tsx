@@ -4,11 +4,13 @@ import { listAssessments, getAssessment } from "./api/client";
 import AssessmentForm from "./components/AssessmentForm";
 import AssessmentList from "./components/AssessmentList";
 import CostEstimateView from "./components/CostEstimate";
+import ChatPanel from "./components/ChatPanel";
 import "./App.css";
 
 export default function App() {
   const [assessments, setAssessments] = useState<Assessment[]>([]);
   const [selected, setSelected] = useState<Assessment | null>(null);
+  const [showChat, setShowChat] = useState(false);
 
   const fetchAssessments = useCallback(async () => {
     try {
@@ -30,6 +32,7 @@ export default function App() {
     } catch {
       setSelected(assessment);
     }
+    setShowChat(false);
   };
 
   const handleUpdated = (updated: Assessment) => {
@@ -58,10 +61,23 @@ export default function App() {
           />
 
           {selected && (
-            <CostEstimateView
-              assessment={selected}
-              onUpdated={handleUpdated}
-            />
+            <>
+              <CostEstimateView
+                assessment={selected}
+                onUpdated={handleUpdated}
+              />
+
+              <div className="chat-toggle">
+                <button
+                  className="btn-primary"
+                  onClick={() => setShowChat(!showChat)}
+                >
+                  {showChat ? "Hide Agent Chat" : "🤖 Open Multi-Agent Chat"}
+                </button>
+              </div>
+
+              {showChat && <ChatPanel assessment={selected} />}
+            </>
           )}
         </main>
       </div>

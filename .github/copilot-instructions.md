@@ -49,13 +49,17 @@ This is a full-stack impact assessment agent modelled on HMRC's Tax Information 
 
 **Backend** (`backend/app/`): FastAPI following the **routers → services → models** pattern:
 - `routers/assessments.py` — CRUD endpoints under `/api/assessments` plus `POST /api/assessments/seed` to load sample data; uses in-memory `list` storage (no database in dev)
-- `services/estimation_agent.py` — `EstimationAgent` class with 14 `HISTORICAL_DATA` records based on real HMRC policies (Plastic Packaging Tax, Making Tax Digital, IR35 reform, etc.); estimates by filtering records matching the assessment's TIIN `category`, averaging cost components, applying a complexity multiplier, and adding risk contingency
+- `routers/chat.py` — WebSocket endpoint at `/ws/assessments/{id}/chat` for real-time multi-agent group chat, plus REST endpoints for chat history
+- `agents/definitions.py` — 5 SME agents (Network, Data, Security, Finance, Legal) and 1 Impact Manager orchestrator using Microsoft Agent Framework; each agent has domain-specific HMRC TIIN instructions
+- `services/group_chat.py` — `GroupChatBuilder` orchestration with `orchestrator_agent` pattern; streams agent responses via WebSocket callbacks; supports user messages for clarification
+- `services/estimation_agent.py` — `EstimationAgent` class with 14 `HISTORICAL_DATA` records based on real HMRC policies; provides quick rule-based estimates (used alongside the multi-agent chat)
 - `models/assessment.py` — Pydantic models; `AssessmentCategory` is a `str, Enum`; `Assessment` auto-generates `id` (UUID) and timestamps via `Field(default_factory=...)`
-- `data/sample_assessments.json` — 12 sample HMRC-style assessment requests for seeding
+- `data/sample_assessments.json` — 12 sample HMRC-style assessment requests with known costs for seeding
 
 **Frontend** (`frontend/src/`): React SPA with Vite:
 - `api/client.ts` — Axios client; all API calls go through here, base URL from `VITE_API_URL` env var
-- `components/` — `AssessmentForm` (create), `AssessmentList` (card grid), `CostEstimate` (detail panel with breakdown)
+- `components/ChatPanel.tsx` — WebSocket-based group chat UI; displays messages from 5 SME agents + Impact Manager with author-coloured labels; supports user input for clarification
+- `components/` — `AssessmentForm` (create), `AssessmentList` (card grid), `CostEstimate` (detail panel with TIIN breakdown)
 - `types/assessment.ts` — TypeScript interfaces mirroring backend Pydantic models
 
 **Infrastructure** (`infra/`): Azure Bicep, subscription-scoped:
@@ -70,5 +74,9 @@ This is a full-stack impact assessment agent modelled on HMRC's Tax Information 
 - Tests use `httpx.AsyncClient` with `ASGITransport` (not the deprecated TestClient); the `app_client` fixture clears in-memory storage between tests
 - The `EstimationAgent` is stateless and instantiated once at module level in the router
 - Ruff is configured for line-length 100, targeting Python 3.11, selecting rules E/F/I (pyflakes, pycodestyle, isort)
-- Frontend uses Vite's proxy (`/api` → `localhost:8000`) in dev — never hardcode backend URLs in components
+- Frontend uses Vite's proxy (`/api` → `localhost:8000`, `/ws` → `ws://localhost:8000`) in dev — never hardcode backend URLs in components
+- Multi-agent chat uses Microsoft Agent Framework (`agent-framework` package) with `GroupChatBuilder` and `orchestrator_agent` pattern
+- Agent instructions are defined as module-level string constants in `agents/definitions.py`
+- WebSocket protocol: client sends `{"type": "start"}` to begin chat, `{"type": "message", "content": "..."}` for user input; server sends `{"role": "agent"|"system", "author": "...", "content": "..."}`
+- Use `python -m uvicorn` (not bare `uvicorn`) to ensure correct Python environment
 - Bicep modules use `@description` decorators on all parameters

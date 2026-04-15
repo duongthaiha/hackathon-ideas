@@ -1,0 +1,197 @@
+import { useState, useEffect, useRef, useCallback } from "react";
+import type { Assessment } from "../types/assessment";
+
+interface ChatMessage {
+  role: string;
+  author: string;
+  content: string;
+}
+
+interface ChatPanelProps {
+  assessment: Assessment;
+}
+
+const AUTHOR_COLORS: Record<string, string> = {
+  ImpactManager: "#2563eb",
+  NetworkSME: "#059669",
+  DataSME: "#7c3aed",
+  SecuritySME: "#dc2626",
+  FinanceSME: "#d97706",
+  LegalSME: "#0891b2",
+  User: "#374151",
+  System: "#6b7280",
+};
+
+function getAuthorColor(author: string): string {
+  return AUTHOR_COLORS[author] || "#374151";
+}
+
+function getAuthorLabel(author: string): string {
+  const labels: Record<string, string> = {
+    ImpactManager: "🎯 Impact Manager",
+    NetworkSME: "🌐 Network SME",
+    DataSME: "📊 Data SME",
+    SecuritySME: "🔒 Security SME",
+    FinanceSME: "💰 Finance SME",
+    LegalSME: "⚖️ Legal SME",
+    User: "👤 You",
+    System: "⚙️ System",
+  };
+  return labels[author] || author;
+}
+
+export default function ChatPanel({ assessment }: ChatPanelProps) {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState("");
+  const [isConnected, setIsConnected] = useState(false);
+  const [isRunning, setIsRunning] = useState(false);
+  const wsRef = useRef<WebSocket | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(scrollToBottom, [messages]);
+
+  const connect = useCallback(() => {
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const host = window.location.host;
+    const wsUrl = `${protocol}//${host}/ws/assessments/${assessment.id}/chat`;
+
+    const ws = new WebSocket(wsUrl);
+    wsRef.current = ws;
+
+    ws.onopen = () => setIsConnected(true);
+
+    ws.onmessage = (event) => {
+      const msg: ChatMessage = JSON.parse(event.data);
+      setMessages((prev) => [...prev, msg]);
+
+      if (msg.role === "system" && msg.content.includes("Group chat started")) {
+        setIsRunning(true);
+      }
+      if (msg.role === "system" && msg.content.includes("completed")) {
+        setIsRunning(false);
+      }
+    };
+
+    ws.onclose = () => {
+      setIsConnected(false);
+      setIsRunning(false);
+    };
+
+    ws.onerror = () => {
+      setIsConnected(false);
+    };
+
+    return ws;
+  }, [assessment.id]);
+
+  useEffect(() => {
+    const ws = connect();
+    return () => {
+      ws.close();
+    };
+  }, [connect]);
+
+  const startChat = () => {
+    if (wsRef.current?.readyState === WebSocket.OPEN) {
+      setMessages([]);
+      wsRef.current.send(JSON.stringify({ type: "start" }));
+    }
+  };
+
+  const sendMessage = () => {
+    const trimmed = input.trim();
+    if (!trimmed || !wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) return;
+
+    wsRef.current.send(JSON.stringify({ type: "message", content: trimmed }));
+    setInput("");
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  };
+
+  return (
+    <div className="chat-panel">
+      <div className="chat-header">
+        <h3>🤖 Multi-Agent Assessment Chat</h3>
+        <div className="chat-status">
+          <span className={`status-dot ${isConnected ? "connected" : "disconnected"}`} />
+          {isConnected ? "Connected" : "Disconnected"}
+        </div>
+      </div>
+
+      <div className="chat-messages">
+        {messages.length === 0 && (
+          <div className="chat-empty">
+            <p>Click "Start Assessment Chat" to begin the multi-agent discussion.</p>
+            <p>
+              The Impact Manager will coordinate Network, Data, Security, Finance,
+              and Legal SMEs to evaluate your assessment.
+            </p>
+          </div>
+        )}
+        {messages.map((msg, i) => (
+          <div key={i} className={`chat-message chat-${msg.role}`}>
+            <div
+              className="chat-author"
+              style={{ color: getAuthorColor(msg.author) }}
+            >
+              {getAuthorLabel(msg.author)}
+            </div>
+            <div className="chat-content">
+              {msg.content.split("\n").map((line, j) => (
+                <span key={j}>
+                  {line}
+                  {j < msg.content.split("\n").length - 1 && <br />}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+        <div ref={messagesEndRef} />
+      </div>
+
+      <div className="chat-input-area">
+        {!isRunning && messages.length === 0 && (
+          <button
+            className="btn-primary chat-start-btn"
+            onClick={startChat}
+            disabled={!isConnected}
+          >
+            Start Assessment Chat
+          </button>
+        )}
+
+        <div className="chat-input-row">
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder={
+              isRunning
+                ? "Add info or answer questions..."
+                : "Type a message..."
+            }
+            disabled={!isConnected}
+            className="chat-input"
+          />
+          <button
+            onClick={sendMessage}
+            disabled={!isConnected || !input.trim()}
+            className="btn-primary chat-send-btn"
+          >
+            Send
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -9,6 +9,12 @@ class Settings(BaseSettings):
     COSMOS_KEY: str = ""
     COSMOS_DATABASE: str = "impact-assessments"
 
+    # Azure OpenAI / Foundry settings for multi-agent chat
+    AZURE_OPENAI_ENDPOINT: str = ""
+    AZURE_OPENAI_DEPLOYMENT: str = "gpt-4o-mini"
+    AZURE_OPENAI_API_KEY: str = ""
+    FOUNDRY_PROJECT_ENDPOINT: str = ""
+
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}
 
 
