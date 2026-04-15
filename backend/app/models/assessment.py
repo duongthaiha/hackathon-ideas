@@ -8,11 +8,14 @@ from pydantic import BaseModel, Field
 
 
 class AssessmentCategory(str, Enum):
-    INFRASTRUCTURE = "INFRASTRUCTURE"
-    APPLICATION = "APPLICATION"
-    SECURITY = "SECURITY"
-    COMPLIANCE = "COMPLIANCE"
-    DATA = "DATA"
+    """HMRC Tax Information and Impact Note (TIIN) categories."""
+
+    EXCHEQUER = "EXCHEQUER"
+    ECONOMIC = "ECONOMIC"
+    BUSINESS = "BUSINESS"
+    INDIVIDUALS = "INDIVIDUALS"
+    EQUALITIES = "EQUALITIES"
+    OPERATIONAL = "OPERATIONAL"
     OTHER = "OTHER"
 
 
@@ -21,24 +24,33 @@ class AssessmentRequest(BaseModel):
     description: str
     category: AssessmentCategory
     requested_by: str
+    affected_population: str = ""
     tags: list[str] = []
 
 
 class HistoricalRecord(BaseModel):
     category: AssessmentCategory
     title: str
-    actual_cost: float
+    exchequer_impact_gbp: float
+    business_cost_oneoff_gbp: float = 0
+    business_cost_ongoing_gbp: float = 0
+    hmrc_operational_cost_gbp: float = 0
     duration_days: int
     complexity: int = Field(ge=1, le=5)
+    affected_businesses: int = 0
+    affected_individuals: int = 0
     completed_date: str
+    policy_reference: str = ""
 
 
 class CostEstimate(BaseModel):
-    estimated_cost: float
+    estimated_cost_gbp: float
     confidence: float = Field(ge=0, le=1)
     breakdown: dict[str, float]
-    similar_projects: list[str]
+    similar_policies: list[str]
     estimation_method: str
+    affected_population_estimate: int = 0
+    notes: str = ""
 
 
 class Assessment(BaseModel):

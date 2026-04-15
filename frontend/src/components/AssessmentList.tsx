@@ -37,13 +37,13 @@ export default function AssessmentList({
             }}
           >
             <div className="card-header">
-              <h3>{assessment.title}</h3>
+              <h3>{assessment.request.title}</h3>
               <span className={`status-badge status-${assessment.status}`}>
                 {assessment.status}
               </span>
             </div>
             <div className="card-meta">
-              <span className="category-tag">{assessment.category}</span>
+              <span className="category-tag">{assessment.request.category}</span>
               <span className="card-date">
                 {new Date(assessment.created_at).toLocaleDateString()}
               </span>

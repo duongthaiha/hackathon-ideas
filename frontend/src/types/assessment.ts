@@ -1,10 +1,11 @@
 export const AssessmentCategory = {
-  INFRASTRUCTURE: "infrastructure",
-  APPLICATION: "application",
-  SECURITY: "security",
-  COMPLIANCE: "compliance",
-  MIGRATION: "migration",
-  OTHER: "other",
+  EXCHEQUER: "EXCHEQUER",
+  ECONOMIC: "ECONOMIC",
+  BUSINESS: "BUSINESS",
+  INDIVIDUALS: "INDIVIDUALS",
+  EQUALITIES: "EQUALITIES",
+  OPERATIONAL: "OPERATIONAL",
+  OTHER: "OTHER",
 } as const;
 
 export type AssessmentCategoryValue =
@@ -15,27 +16,25 @@ export interface AssessmentRequest {
   description: string;
   category: AssessmentCategoryValue;
   requested_by: string;
+  affected_population?: string;
   tags?: string[];
 }
 
 export interface CostEstimate {
-  estimated_cost: number;
-  currency: string;
+  estimated_cost_gbp: number;
   confidence: number;
   breakdown: Record<string, number>;
-  similar_projects: string[];
+  similar_policies: string[];
+  estimation_method: string;
+  affected_population_estimate: number;
   notes?: string;
 }
 
 export interface Assessment {
   id: string;
-  title: string;
-  description: string;
-  category: AssessmentCategoryValue;
-  requested_by: string;
-  tags: string[];
+  request: AssessmentRequest;
+  estimate: CostEstimate | null;
   status: string;
-  cost_estimate?: CostEstimate;
   created_at: string;
   updated_at: string;
 }

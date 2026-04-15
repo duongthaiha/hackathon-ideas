@@ -7,10 +7,10 @@ interface CostEstimateProps {
   onUpdated: (updated: Assessment) => void;
 }
 
-function formatCurrency(amount: number, currency: string): string {
-  return new Intl.NumberFormat("en-US", {
+function formatCurrency(amount: number): string {
+  return new Intl.NumberFormat("en-GB", {
     style: "currency",
-    currency: currency || "USD",
+    currency: "GBP",
   }).format(amount);
 }
 
@@ -19,7 +19,7 @@ export default function CostEstimateView({
   onUpdated,
 }: CostEstimateProps) {
   const [loading, setLoading] = useState(false);
-  const estimate = assessment.cost_estimate;
+  const estimate = assessment.estimate;
 
   const handleReEstimate = async () => {
     setLoading(true);
@@ -38,24 +38,24 @@ export default function CostEstimateView({
       <h2>Assessment Details</h2>
 
       <div className="detail-section">
-        <h3>{assessment.title}</h3>
-        <p className="detail-description">{assessment.description}</p>
+        <h3>{assessment.request.title}</h3>
+        <p className="detail-description">{assessment.request.description}</p>
 
         <div className="detail-meta">
           <span>
-            <strong>Category:</strong> {assessment.category}
+            <strong>Category:</strong> {assessment.request.category}
           </span>
           <span>
             <strong>Status:</strong> {assessment.status}
           </span>
           <span>
-            <strong>Requested by:</strong> {assessment.requested_by}
+            <strong>Requested by:</strong> {assessment.request.requested_by}
           </span>
         </div>
 
-        {assessment.tags.length > 0 && (
+        {assessment.request.tags && assessment.request.tags.length > 0 && (
           <div className="detail-tags">
-            {assessment.tags.map((tag) => (
+            {assessment.request.tags.map((tag) => (
               <span key={tag} className="tag">
                 {tag}
               </span>
@@ -66,13 +66,13 @@ export default function CostEstimateView({
 
       {estimate ? (
         <div className="estimate-section">
-          <h3>Cost Estimate</h3>
+          <h3>Cost Estimate (HMRC TIIN)</h3>
 
           <div className="estimate-summary">
             <div className="estimate-cost">
-              <span className="cost-label">Estimated Cost</span>
+              <span className="cost-label">Total Implementation Cost</span>
               <span className="cost-value">
-                {formatCurrency(estimate.estimated_cost, estimate.currency)}
+                {formatCurrency(estimate.estimated_cost_gbp)}
               </span>
             </div>
             <div className="estimate-confidence">
@@ -85,20 +85,20 @@ export default function CostEstimateView({
 
           {Object.keys(estimate.breakdown).length > 0 && (
             <div className="breakdown-section">
-              <h4>Cost Breakdown</h4>
+              <h4>TIIN Cost Breakdown</h4>
               <table className="breakdown-table">
                 <thead>
                   <tr>
-                    <th>Item</th>
-                    <th>Cost</th>
+                    <th>Category</th>
+                    <th>Amount (GBP)</th>
                   </tr>
                 </thead>
                 <tbody>
                   {Object.entries(estimate.breakdown).map(([item, cost]) => (
                     <tr key={item}>
-                      <td>{item}</td>
+                      <td>{item.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}</td>
                       <td>
-                        {formatCurrency(cost, estimate.currency)}
+                        {formatCurrency(cost)}
                       </td>
                     </tr>
                   ))}
@@ -107,12 +107,12 @@ export default function CostEstimateView({
             </div>
           )}
 
-          {estimate.similar_projects.length > 0 && (
+          {estimate.similar_policies.length > 0 && (
             <div className="similar-section">
-              <h4>Similar Projects</h4>
+              <h4>Similar HMRC Policies</h4>
               <ul>
-                {estimate.similar_projects.map((project) => (
-                  <li key={project}>{project}</li>
+                {estimate.similar_policies.map((policy) => (
+                  <li key={policy}>{policy}</li>
                 ))}
               </ul>
             </div>

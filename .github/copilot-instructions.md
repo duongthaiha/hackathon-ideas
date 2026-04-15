@@ -43,12 +43,15 @@ azd deploy frontend # deploy only frontend
 
 ## Architecture
 
-This is a full-stack impact assessment agent that estimates project costs from historical data.
+This is a full-stack impact assessment agent modelled on HMRC's Tax Information and Impact Note (TIIN) process. It estimates policy implementation costs based on historical HMRC data.
+
+**Domain model**: Assessments use HMRC TIIN categories (`EXCHEQUER`, `ECONOMIC`, `BUSINESS`, `INDIVIDUALS`, `EQUALITIES`, `OPERATIONAL`). Cost breakdowns include exchequer impact, business costs (one-off and ongoing), HMRC operational costs, and a 15% risk contingency. All monetary values are in GBP.
 
 **Backend** (`backend/app/`): FastAPI following the **routers → services → models** pattern:
-- `routers/assessments.py` — CRUD endpoints under `/api/assessments`, uses in-memory `list` storage (no database in dev)
-- `services/estimation_agent.py` — `EstimationAgent` class with hardcoded `HISTORICAL_DATA`; estimates by filtering records matching the assessment's `category`, averaging their costs, applying a complexity multiplier (derived from description length), and adding a 15% risk buffer
+- `routers/assessments.py` — CRUD endpoints under `/api/assessments` plus `POST /api/assessments/seed` to load sample data; uses in-memory `list` storage (no database in dev)
+- `services/estimation_agent.py` — `EstimationAgent` class with 14 `HISTORICAL_DATA` records based on real HMRC policies (Plastic Packaging Tax, Making Tax Digital, IR35 reform, etc.); estimates by filtering records matching the assessment's TIIN `category`, averaging cost components, applying a complexity multiplier, and adding risk contingency
 - `models/assessment.py` — Pydantic models; `AssessmentCategory` is a `str, Enum`; `Assessment` auto-generates `id` (UUID) and timestamps via `Field(default_factory=...)`
+- `data/sample_assessments.json` — 12 sample HMRC-style assessment requests for seeding
 
 **Frontend** (`frontend/src/`): React SPA with Vite:
 - `api/client.ts` — Axios client; all API calls go through here, base URL from `VITE_API_URL` env var

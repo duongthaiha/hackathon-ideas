@@ -1,0 +1,98 @@
+[
+  {
+    "title": "Digital Services Tax rate adjustment",
+    "description": "Adjust the Digital Services Tax rate from 2% to 3% on revenues earned from UK users. Affects large multinational tech companies with global revenues over £500m and UK revenues over £25m. Requires updates to tax calculation systems and new guidance for affected businesses.",
+    "category": "EXCHEQUER",
+    "requested_by": "hmrc-tax-policy",
+    "affected_population": "Large multinational technology companies (~75 groups)",
+    "tags": ["digital-services", "tax-rate", "multinational"]
+  },
+  {
+    "title": "VAT registration threshold increase to £100,000",
+    "description": "Increase the VAT registration threshold from £90,000 to £100,000 annual taxable turnover. Small businesses below the new threshold would be deregistered or no longer required to register. HMRC systems need threshold parameter updates and communications to ~50,000 affected businesses.",
+    "category": "EXCHEQUER",
+    "requested_by": "hmrc-indirect-tax",
+    "affected_population": "Small businesses with turnover £90k-£100k (~50,000)",
+    "tags": ["vat", "threshold", "small-business", "deregistration"]
+  },
+  {
+    "title": "Making Tax Digital for Corporation Tax",
+    "description": "Extend Making Tax Digital requirements to Corporation Tax, requiring companies to maintain digital records and submit quarterly updates through compatible software. Phased rollout starting with companies above £10m turnover. Requires new API endpoints, third-party software accreditation process, customer communications, and compliance monitoring. Estimated 1.5 million companies affected over the full rollout period.",
+    "category": "BUSINESS",
+    "requested_by": "hmrc-mtd-programme",
+    "affected_population": "UK incorporated companies (~1,500,000)",
+    "tags": ["mtd", "corporation-tax", "digital-records", "quarterly-reporting"]
+  },
+  {
+    "title": "Anti-avoidance rules for umbrella company arrangements",
+    "description": "Introduce new legislation requiring umbrella companies to operate PAYE on all payments to workers and report detailed engagement data to HMRC. Includes mandatory registration scheme for umbrella companies, enhanced reporting of worker assignments, and penalties for non-compliance. Aims to tackle tax avoidance through disguised remuneration schemes.",
+    "category": "BUSINESS",
+    "requested_by": "hmrc-employment-tax",
+    "affected_population": "Umbrella companies (~600) and temporary workers (~500,000)",
+    "tags": ["umbrella-companies", "paye", "anti-avoidance", "employment-tax"]
+  },
+  {
+    "title": "Real-time capital gains tax reporting for UK residents",
+    "description": "Require UK residents to report and pay capital gains tax within 30 days of disposing of any asset above the annual exempt amount, extending the current UK residential property reporting requirement to all asset classes. Requires new digital service for in-year CGT reporting, integration with Self Assessment, and updated guidance.",
+    "category": "INDIVIDUALS",
+    "requested_by": "hmrc-personal-tax",
+    "affected_population": "UK residents making capital disposals (~300,000 annually)",
+    "tags": ["capital-gains", "real-time-reporting", "digital-service"]
+  },
+  {
+    "title": "Marriage Allowance automatic claims pilot",
+    "description": "Pilot an automatic Marriage Allowance transfer for eligible couples identified through HMRC's PAYE data matching, removing the need for manual claims. Uses existing data on income and marital status. Requires data matching algorithms, automated calculation engine, opt-out mechanism, and communication campaign.",
+    "category": "INDIVIDUALS",
+    "requested_by": "hmrc-customer-services",
+    "affected_population": "Eligible married couples and civil partners (~2,100,000 unclaimed)",
+    "tags": ["marriage-allowance", "automation", "data-matching", "paye"]
+  },
+  {
+    "title": "Customs single trade window implementation",
+    "description": "Implement a single trade window for UK customs that consolidates all border agency requirements into a single digital submission. Traders make one declaration covering customs, food safety, product standards, and environmental requirements. Requires integration with DEFRA, FSA, and other OGDs, new data sharing infrastructure, and migration from existing systems.",
+    "category": "OPERATIONAL",
+    "requested_by": "hmrc-borders",
+    "affected_population": "UK importers and exporters (~200,000 traders)",
+    "tags": ["customs", "single-trade-window", "border", "ogd-integration"]
+  },
+  {
+    "title": "HMRC debt management system modernisation",
+    "description": "Replace legacy debt management systems with a cloud-based platform supporting real-time debt assessment, automated payment plans, and improved taxpayer communications. Includes migration of 15 million active debt cases, integration with banking systems for open banking-enabled payments, and AI-assisted vulnerability identification.",
+    "category": "OPERATIONAL",
+    "requested_by": "hmrc-debt-management",
+    "affected_population": "Taxpayers with outstanding debt (~15,000,000 cases)",
+    "tags": ["debt-management", "modernisation", "cloud", "open-banking"]
+  },
+  {
+    "title": "Carbon border adjustment mechanism",
+    "description": "Introduce a UK carbon border adjustment mechanism applying a carbon price to imports of carbon-intensive goods (steel, cement, aluminium, fertiliser, electricity). Requires new customs declarations, emissions calculation methodologies, verification processes, and transitional reporting period before full charges apply.",
+    "category": "ECONOMIC",
+    "requested_by": "hmrc-environmental-tax",
+    "affected_population": "UK importers of carbon-intensive goods (~8,000 businesses)",
+    "tags": ["carbon-tax", "border-adjustment", "environmental", "customs"]
+  },
+  {
+    "title": "Creative industries tax relief consolidation",
+    "description": "Consolidate the existing film, TV, video games, animation, and children's TV tax reliefs into a single Audio Visual Expenditure Credit scheme. Simplifies the relief landscape, introduces expenditure credit model, updates qualifying criteria, and requires new claim forms and guidance for the creative sector.",
+    "category": "ECONOMIC",
+    "requested_by": "hmrc-business-tax",
+    "affected_population": "Creative industry companies (~5,500 claimants)",
+    "tags": ["creative-industries", "tax-relief", "consolidation", "expenditure-credit"]
+  },
+  {
+    "title": "Gender pay gap reporting through PAYE data",
+    "description": "Use PAYE Real Time Information data to calculate and publish gender pay gap statistics for employers with 50+ employees, replacing the current self-reporting regime. Requires new data analytics pipelines, employer notification process, appeals mechanism, and public reporting portal.",
+    "category": "EQUALITIES",
+    "requested_by": "hmrc-data-analytics",
+    "affected_population": "UK employers with 50+ employees (~50,000)",
+    "tags": ["gender-pay-gap", "paye", "rti-data", "employer-reporting"]
+  },
+  {
+    "title": "Disability-related tax credits simplification",
+    "description": "Simplify the claims process for disability-related tax allowances by linking HMRC records to DWP disability benefit data, enabling automatic application of Disabled Person's Allowance and related reliefs without requiring separate claims. Requires cross-government data sharing agreement, automated eligibility rules engine, and opt-out mechanism.",
+    "category": "EQUALITIES",
+    "requested_by": "hmrc-customer-strategy",
+    "affected_population": "Disabled taxpayers eligible for tax allowances (~3,200,000)",
+    "tags": ["disability", "simplification", "data-sharing", "dwp-integration"]
+  }
+]

@@ -18,9 +18,11 @@ async def test_create_assessment(app_client: AsyncClient, sample_request: dict) 
     data = resp.json()
     assert data["status"] == "estimated"
     assert data["estimate"] is not None
-    assert data["estimate"]["estimated_cost"] > 0
+    assert data["estimate"]["estimated_cost_gbp"] > 0
     assert 0 <= data["estimate"]["confidence"] <= 1
-    assert "base_cost" in data["estimate"]["breakdown"]
+    assert "exchequer_impact" in data["estimate"]["breakdown"]
+    assert "business_cost_oneoff" in data["estimate"]["breakdown"]
+    assert "hmrc_operational_cost" in data["estimate"]["breakdown"]
 
 
 @pytest.mark.asyncio
@@ -50,14 +52,30 @@ async def test_create_assessment_invalid(app_client: AsyncClient) -> None:
 
 @pytest.mark.asyncio
 async def test_estimate_with_category(app_client: AsyncClient, sample_request: dict) -> None:
-    # Create an INFRASTRUCTURE assessment
+    # Create an EXCHEQUER assessment
     resp_infra = await app_client.post("/api/assessments", json=sample_request)
-    infra_cost = resp_infra.json()["estimate"]["estimated_cost"]
+    infra_cost = resp_infra.json()["estimate"]["estimated_cost_gbp"]
 
-    # Create a DATA assessment with same description length
-    data_request = {**sample_request, "category": "DATA", "title": "Data lake setup"}
+    # Create a BUSINESS assessment with same description length
+    data_request = {**sample_request, "category": "BUSINESS", "title": "Making Tax Digital expansion"}
     resp_data = await app_client.post("/api/assessments", json=data_request)
-    data_cost = resp_data.json()["estimate"]["estimated_cost"]
+    data_cost = resp_data.json()["estimate"]["estimated_cost_gbp"]
 
     # Different categories should produce different estimates
     assert infra_cost != data_cost
+
+
+@pytest.mark.asyncio
+async def test_seed_sample_data(app_client: AsyncClient) -> None:
+    resp = await app_client.post("/api/assessments/seed")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert len(data) == 12
+    # Verify all have estimates
+    for assessment in data:
+        assert assessment["estimate"] is not None
+        assert assessment["estimate"]["estimated_cost_gbp"] > 0
+        assert "exchequer_impact" in assessment["estimate"]["breakdown"]
+    # Verify they appear in the list
+    list_resp = await app_client.get("/api/assessments")
+    assert len(list_resp.json()) == 12

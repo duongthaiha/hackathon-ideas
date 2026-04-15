@@ -11,7 +11,7 @@ export default function AssessmentForm({ onCreated }: AssessmentFormProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<AssessmentCategoryValue>(
-    AssessmentCategory.INFRASTRUCTURE
+    AssessmentCategory.EXCHEQUER
   );
   const [requestedBy, setRequestedBy] = useState("");
   const [tagsInput, setTagsInput] = useState("");
@@ -51,7 +51,7 @@ export default function AssessmentForm({ onCreated }: AssessmentFormProps) {
       });
       setTitle("");
       setDescription("");
-      setCategory(AssessmentCategory.INFRASTRUCTURE);
+      setCategory(AssessmentCategory.EXCHEQUER);
       setRequestedBy("");
       setTagsInput("");
       onCreated();

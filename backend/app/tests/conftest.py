@@ -20,9 +20,15 @@ async def app_client() -> AsyncGenerator[AsyncClient, None]:
 @pytest.fixture
 def sample_request() -> dict:
     return {
-        "title": "Migrate billing service to cloud",
-        "description": "Move the legacy billing service from on-prem servers to Azure cloud infrastructure with full CI/CD pipeline setup.",
-        "category": "INFRASTRUCTURE",
-        "requested_by": "engineering-team",
-        "tags": ["cloud", "migration", "billing"],
+        "title": "Digital Services Tax rate adjustment",
+        "description": (
+            "Adjust the Digital Services Tax rate from 2% to 3% on revenues from UK users. "
+            "This will affect large multinational tech companies with global revenues over £500m "
+            "and UK revenues over £25m. Requires system changes to tax calculation engines "
+            "and updated guidance for affected businesses."
+        ),
+        "category": "EXCHEQUER",
+        "requested_by": "hmrc-tax-policy",
+        "affected_population": "Large multinational technology companies",
+        "tags": ["digital-services", "tax-rate", "multinational"],
     }
