@@ -22,6 +22,16 @@ param cosmosAccountEndpoint string
 @description('Cosmos DB database name.')
 param cosmosDatabaseName string
 
+@description('Azure OpenAI endpoint URL.')
+param azureOpenAiEndpoint string = ''
+
+@description('Azure OpenAI deployment name.')
+param azureOpenAiDeployment string = 'gpt-4o-mini'
+
+@secure()
+@description('Azure OpenAI API key.')
+param azureOpenAiApiKey string = ''
+
 var abbrs = loadJsonContent('../abbreviations.json')
 var resourceToken = toLower(uniqueString(subscription().id, name, location))
 
@@ -82,6 +92,10 @@ resource backendApp 'Microsoft.App/containerApps@2023-05-01' = {
           name: 'registry-password'
           value: containerRegistry.listCredentials().passwords[0].value
         }
+        {
+          name: 'openai-api-key'
+          value: azureOpenAiApiKey
+        }
       ]
     }
     template: {
@@ -105,6 +119,18 @@ resource backendApp 'Microsoft.App/containerApps@2023-05-01' = {
             {
               name: 'ENVIRONMENT'
               value: 'production'
+            }
+            {
+              name: 'AZURE_OPENAI_ENDPOINT'
+              value: azureOpenAiEndpoint
+            }
+            {
+              name: 'AZURE_OPENAI_DEPLOYMENT'
+              value: azureOpenAiDeployment
+            }
+            {
+              name: 'AZURE_OPENAI_API_KEY'
+              secretRef: 'openai-api-key'
             }
           ]
         }

@@ -43,6 +43,16 @@ module cosmosDb './modules/cosmos-db.bicep' = {
   }
 }
 
+module openAi './modules/openai.bicep' = {
+  name: 'openai'
+  scope: rg
+  params: {
+    name: 'oai-${resourceToken}'
+    location: location
+    tags: tags
+  }
+}
+
 module containerApps './modules/container-apps.bicep' = {
   name: 'container-apps'
   scope: rg
@@ -55,6 +65,9 @@ module containerApps './modules/container-apps.bicep' = {
     frontendImageName: ''
     cosmosAccountEndpoint: cosmosDb.outputs.accountEndpoint
     cosmosDatabaseName: cosmosDb.outputs.databaseName
+    azureOpenAiEndpoint: openAi.outputs.endpoint
+    azureOpenAiDeployment: openAi.outputs.deploymentName
+    azureOpenAiApiKey: openAi.outputs.apiKey
   }
 }
 
@@ -63,5 +76,7 @@ output AZURE_CONTAINER_REGISTRY_NAME string = containerRegistry.outputs.name
 output AZURE_COSMOS_ENDPOINT string = cosmosDb.outputs.accountEndpoint
 output AZURE_COSMOS_DATABASE_NAME string = cosmosDb.outputs.databaseName
 output AZURE_RESOURCE_GROUP string = rg.name
+output AZURE_OPENAI_ENDPOINT string = openAi.outputs.endpoint
+output AZURE_OPENAI_DEPLOYMENT string = openAi.outputs.deploymentName
 output BACKEND_URL string = containerApps.outputs.backendUrl
 output FRONTEND_URL string = containerApps.outputs.frontendUrl
