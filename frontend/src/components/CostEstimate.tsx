@@ -124,6 +124,28 @@ export default function CostEstimateView({
               <p>{estimate.notes}</p>
             </div>
           )}
+
+          {assessment.request.known_costs && (
+            <div className="known-costs-section">
+              <h4>Known Costs (Actual/Expected)</h4>
+              <table className="breakdown-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Amount (GBP)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.entries(assessment.request.known_costs).map(([item, cost]) => (
+                    <tr key={item}>
+                      <td>{item.replace(/_gbp/, "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}</td>
+                      <td>{formatCurrency(cost as number)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       ) : (
         <div className="no-estimate">

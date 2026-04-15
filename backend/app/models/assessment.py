@@ -19,6 +19,15 @@ class AssessmentCategory(str, Enum):
     OTHER = "OTHER"
 
 
+class KnownCosts(BaseModel):
+    """Actual/expected HMRC TIIN cost figures for an assessment."""
+
+    exchequer_impact_gbp: float = 0
+    business_cost_oneoff_gbp: float = 0
+    business_cost_ongoing_gbp: float = 0
+    hmrc_operational_cost_gbp: float = 0
+
+
 class AssessmentRequest(BaseModel):
     title: str
     description: str
@@ -26,6 +35,7 @@ class AssessmentRequest(BaseModel):
     requested_by: str
     affected_population: str = ""
     tags: list[str] = []
+    known_costs: KnownCosts | None = None
 
 
 class HistoricalRecord(BaseModel):

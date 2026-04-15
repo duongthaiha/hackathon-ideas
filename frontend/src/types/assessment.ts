@@ -11,6 +11,13 @@ export const AssessmentCategory = {
 export type AssessmentCategoryValue =
   (typeof AssessmentCategory)[keyof typeof AssessmentCategory];
 
+export interface KnownCosts {
+  exchequer_impact_gbp: number;
+  business_cost_oneoff_gbp: number;
+  business_cost_ongoing_gbp: number;
+  hmrc_operational_cost_gbp: number;
+}
+
 export interface AssessmentRequest {
   title: string;
   description: string;
@@ -18,6 +25,7 @@ export interface AssessmentRequest {
   requested_by: string;
   affected_population?: string;
   tags?: string[];
+  known_costs?: KnownCosts | null;
 }
 
 export interface CostEstimate {
