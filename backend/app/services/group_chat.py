@@ -6,7 +6,7 @@ import logging
 from dataclasses import dataclass, field
 from typing import Any
 
-from agent_framework import Agent, AgentResponseUpdate, Message
+from agent_framework import Agent, Message
 from agent_framework.orchestrations import GroupChatBuilder
 
 from app.agents.definitions import create_impact_manager, create_sme_agents
@@ -193,33 +193,24 @@ async def run_group_chat(
         if on_message:
             await on_message(sys_msg)
 
-        last_author: str | None = None
+        # Run the workflow (non-streaming for reliability, collect output)
+        result = await workflow.run(prompt)
 
-        async for event in workflow.run(prompt, stream=True):
-            if event.type == "output" and isinstance(event.data, AgentResponseUpdate):
-                author = event.data.author_name or "Agent"
-                text = event.data.text or ""
-                if text.strip():
-                    msg = ChatMessage(role="agent", author=author, content=text)
-                    session.messages.append(msg)
-                    if on_message:
-                        await on_message(msg)
-
-            elif event.type == "output" and isinstance(event.data, list):
-                # Workflow completed — final conversation
-                for m in event.data:
-                    if hasattr(m, "author_name") and hasattr(m, "text"):
-                        if m.text and m.text.strip():
-                            msg = ChatMessage(
-                                role="agent",
-                                author=m.author_name or "Agent",
-                                content=m.text,
-                            )
-                            # Avoid duplicates
-                            if not session.messages or session.messages[-1].content != msg.content:
-                                session.messages.append(msg)
-                                if on_message:
-                                    await on_message(msg)
+        # Extract messages from the output event
+        for evt in result:
+            if evt.type == "output" and isinstance(evt.data, list):
+                for m in evt.data:
+                    author = getattr(m, "author_name", None) or "Agent"
+                    role_val = getattr(m, "role", "assistant")
+                    content = getattr(m, "content", None)
+                    if content and str(role_val) == "assistant":
+                        # content may be a string or list of content parts
+                        text = str(content) if not isinstance(content, str) else content
+                        if text.strip():
+                            msg = ChatMessage(role="agent", author=author, content=text.strip())
+                            session.messages.append(msg)
+                            if on_message:
+                                await on_message(msg)
 
         done_msg = ChatMessage(
             role="system",
