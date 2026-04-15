@@ -57,10 +57,24 @@ def _get_chat_client():
 
     if settings.AZURE_OPENAI_ENDPOINT:
         from agent_framework.openai import OpenAIChatClient
+        from azure.identity import DefaultAzureCredential, get_bearer_token_provider
 
+        if settings.AZURE_OPENAI_API_KEY:
+            # Use API key if explicitly provided (local dev)
+            return OpenAIChatClient(
+                azure_endpoint=settings.AZURE_OPENAI_ENDPOINT,
+                api_key=settings.AZURE_OPENAI_API_KEY,
+                model=settings.AZURE_OPENAI_DEPLOYMENT,
+            )
+
+        # Use managed identity (Azure deployment)
+        credential = DefaultAzureCredential()
+        token_provider = get_bearer_token_provider(
+            credential, "https://cognitiveservices.azure.com/.default"
+        )
         return OpenAIChatClient(
             azure_endpoint=settings.AZURE_OPENAI_ENDPOINT,
-            api_key=settings.AZURE_OPENAI_API_KEY,
+            azure_ad_token_provider=token_provider,
             model=settings.AZURE_OPENAI_DEPLOYMENT,
         )
 

@@ -30,7 +30,6 @@ resource openAiAccount 'Microsoft.CognitiveServices/accounts@2024-10-01' = {
   properties: {
     customSubDomainName: name
     publicNetworkAccess: 'Enabled'
-    disableLocalAuth: false
   }
 }
 
@@ -56,8 +55,8 @@ output endpoint string = openAiAccount.properties.endpoint
 @description('The name of the Azure OpenAI account.')
 output accountName string = openAiAccount.name
 
+@description('The resource ID of the Azure OpenAI account.')
+output resourceId string = openAiAccount.id
+
 @description('The name of the model deployment.')
 output deploymentName string = modelDeployment.name
-
-@description('The primary key of the Azure OpenAI account.')
-output apiKey string = openAiAccount.listKeys().key1

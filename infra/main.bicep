@@ -67,7 +67,7 @@ module containerApps './modules/container-apps.bicep' = {
     cosmosDatabaseName: cosmosDb.outputs.databaseName
     azureOpenAiEndpoint: openAi.outputs.endpoint
     azureOpenAiDeployment: openAi.outputs.deploymentName
-    azureOpenAiApiKey: openAi.outputs.apiKey
+    azureOpenAiResourceId: openAi.outputs.resourceId
   }
 }
 

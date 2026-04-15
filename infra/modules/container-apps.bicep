@@ -28,9 +28,8 @@ param azureOpenAiEndpoint string = ''
 @description('Azure OpenAI deployment name.')
 param azureOpenAiDeployment string = 'gpt-4o-mini'
 
-@secure()
-@description('Azure OpenAI API key.')
-param azureOpenAiApiKey string = ''
+@description('Azure OpenAI resource ID for RBAC role assignment.')
+param azureOpenAiResourceId string = ''
 
 var abbrs = loadJsonContent('../abbreviations.json')
 var resourceToken = toLower(uniqueString(subscription().id, name, location))
@@ -70,6 +69,9 @@ resource backendApp 'Microsoft.App/containerApps@2023-05-01' = {
   name: '${abbrs.containerAppsContainerApps}backend-${resourceToken}'
   location: location
   tags: union(tags, { 'azd-service-name': 'backend' })
+  identity: {
+    type: 'SystemAssigned'
+  }
   properties: {
     managedEnvironmentId: containerAppsEnvironment.id
     configuration: {
@@ -91,10 +93,6 @@ resource backendApp 'Microsoft.App/containerApps@2023-05-01' = {
         {
           name: 'registry-password'
           value: containerRegistry.listCredentials().passwords[0].value
-        }
-        {
-          name: 'openai-api-key'
-          value: azureOpenAiApiKey
         }
       ]
     }
@@ -127,10 +125,6 @@ resource backendApp 'Microsoft.App/containerApps@2023-05-01' = {
             {
               name: 'AZURE_OPENAI_DEPLOYMENT'
               value: azureOpenAiDeployment
-            }
-            {
-              name: 'AZURE_OPENAI_API_KEY'
-              secretRef: 'openai-api-key'
             }
           ]
         }
@@ -193,6 +187,23 @@ resource frontendApp 'Microsoft.App/containerApps@2023-05-01' = {
         maxReplicas: 3
       }
     }
+  }
+}
+
+// Cognitive Services OpenAI User role: 5e0bd9bd-7b93-4f28-af87-19fc36ad61bd
+var cognitiveServicesOpenAiUserRoleId = '5e0bd9bd-7b93-4f28-af87-19fc36ad61bd'
+
+resource openAiAccount 'Microsoft.CognitiveServices/accounts@2024-10-01' existing = {
+  name: last(split(azureOpenAiResourceId, '/'))
+}
+
+resource backendOpenAiRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(backendApp.id, openAiAccount.id, cognitiveServicesOpenAiUserRoleId)
+  scope: openAiAccount
+  properties: {
+    principalId: backendApp.identity.principalId
+    principalType: 'ServicePrincipal'
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', cognitiveServicesOpenAiUserRoleId)
   }
 }
 
