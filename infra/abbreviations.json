@@ -1,0 +1,8 @@
+{
+  "containerRegistryRegistries": "cr",
+  "containerAppsEnvironments": "cae-",
+  "containerAppsContainerApps": "ca-",
+  "documentDBDatabaseAccounts": "cosmos-",
+  "operationalInsightsWorkspaces": "log-",
+  "resourcesResourceGroups": "rg-"
+}
