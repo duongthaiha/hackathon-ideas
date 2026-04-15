@@ -5,7 +5,13 @@
     "category": "EXCHEQUER",
     "requested_by": "hmrc-tax-policy",
     "affected_population": "Large multinational technology companies (~75 groups)",
-    "tags": ["digital-services", "tax-rate", "multinational"]
+    "tags": ["digital-services", "tax-rate", "multinational"],
+    "known_costs": {
+      "exchequer_impact_gbp": 450000000,
+      "business_cost_oneoff_gbp": 2000000,
+      "business_cost_ongoing_gbp": 500000,
+      "hmrc_operational_cost_gbp": 1500000
+    }
   },
   {
     "title": "VAT registration threshold increase to £100,000",
@@ -13,7 +19,13 @@
     "category": "EXCHEQUER",
     "requested_by": "hmrc-indirect-tax",
     "affected_population": "Small businesses with turnover £90k-£100k (~50,000)",
-    "tags": ["vat", "threshold", "small-business", "deregistration"]
+    "tags": ["vat", "threshold", "small-business", "deregistration"],
+    "known_costs": {
+      "exchequer_impact_gbp": -1700000000,
+      "business_cost_oneoff_gbp": 0,
+      "business_cost_ongoing_gbp": 0,
+      "hmrc_operational_cost_gbp": 3000000
+    }
   },
   {
     "title": "Making Tax Digital for Corporation Tax",
@@ -21,7 +33,13 @@
     "category": "BUSINESS",
     "requested_by": "hmrc-mtd-programme",
     "affected_population": "UK incorporated companies (~1,500,000)",
-    "tags": ["mtd", "corporation-tax", "digital-records", "quarterly-reporting"]
+    "tags": ["mtd", "corporation-tax", "digital-records", "quarterly-reporting"],
+    "known_costs": {
+      "exchequer_impact_gbp": 385000000,
+      "business_cost_oneoff_gbp": 175000000,
+      "business_cost_ongoing_gbp": 55000000,
+      "hmrc_operational_cost_gbp": 48000000
+    }
   },
   {
     "title": "Anti-avoidance rules for umbrella company arrangements",
@@ -29,7 +47,13 @@
     "category": "BUSINESS",
     "requested_by": "hmrc-employment-tax",
     "affected_population": "Umbrella companies (~600) and temporary workers (~500,000)",
-    "tags": ["umbrella-companies", "paye", "anti-avoidance", "employment-tax"]
+    "tags": ["umbrella-companies", "paye", "anti-avoidance", "employment-tax"],
+    "known_costs": {
+      "exchequer_impact_gbp": 870000000,
+      "business_cost_oneoff_gbp": 22000000,
+      "business_cost_ongoing_gbp": 8000000,
+      "hmrc_operational_cost_gbp": 15000000
+    }
   },
   {
     "title": "Real-time capital gains tax reporting for UK residents",
@@ -37,7 +61,13 @@
     "category": "INDIVIDUALS",
     "requested_by": "hmrc-personal-tax",
     "affected_population": "UK residents making capital disposals (~300,000 annually)",
-    "tags": ["capital-gains", "real-time-reporting", "digital-service"]
+    "tags": ["capital-gains", "real-time-reporting", "digital-service"],
+    "known_costs": {
+      "exchequer_impact_gbp": 320000000,
+      "business_cost_oneoff_gbp": 0,
+      "business_cost_ongoing_gbp": 0,
+      "hmrc_operational_cost_gbp": 28000000
+    }
   },
   {
     "title": "Marriage Allowance automatic claims pilot",
@@ -45,7 +75,13 @@
     "category": "INDIVIDUALS",
     "requested_by": "hmrc-customer-services",
     "affected_population": "Eligible married couples and civil partners (~2,100,000 unclaimed)",
-    "tags": ["marriage-allowance", "automation", "data-matching", "paye"]
+    "tags": ["marriage-allowance", "automation", "data-matching", "paye"],
+    "known_costs": {
+      "exchequer_impact_gbp": -780000000,
+      "business_cost_oneoff_gbp": 0,
+      "business_cost_ongoing_gbp": 0,
+      "hmrc_operational_cost_gbp": 6500000
+    }
   },
   {
     "title": "Customs single trade window implementation",
@@ -53,7 +89,13 @@
     "category": "OPERATIONAL",
     "requested_by": "hmrc-borders",
     "affected_population": "UK importers and exporters (~200,000 traders)",
-    "tags": ["customs", "single-trade-window", "border", "ogd-integration"]
+    "tags": ["customs", "single-trade-window", "border", "ogd-integration"],
+    "known_costs": {
+      "exchequer_impact_gbp": 0,
+      "business_cost_oneoff_gbp": 95000000,
+      "business_cost_ongoing_gbp": 15000000,
+      "hmrc_operational_cost_gbp": 210000000
+    }
   },
   {
     "title": "HMRC debt management system modernisation",
@@ -61,7 +103,13 @@
     "category": "OPERATIONAL",
     "requested_by": "hmrc-debt-management",
     "affected_population": "Taxpayers with outstanding debt (~15,000,000 cases)",
-    "tags": ["debt-management", "modernisation", "cloud", "open-banking"]
+    "tags": ["debt-management", "modernisation", "cloud", "open-banking"],
+    "known_costs": {
+      "exchequer_impact_gbp": 0,
+      "business_cost_oneoff_gbp": 0,
+      "business_cost_ongoing_gbp": 0,
+      "hmrc_operational_cost_gbp": 340000000
+    }
   },
   {
     "title": "Carbon border adjustment mechanism",
@@ -69,7 +117,13 @@
     "category": "ECONOMIC",
     "requested_by": "hmrc-environmental-tax",
     "affected_population": "UK importers of carbon-intensive goods (~8,000 businesses)",
-    "tags": ["carbon-tax", "border-adjustment", "environmental", "customs"]
+    "tags": ["carbon-tax", "border-adjustment", "environmental", "customs"],
+    "known_costs": {
+      "exchequer_impact_gbp": 1200000000,
+      "business_cost_oneoff_gbp": 45000000,
+      "business_cost_ongoing_gbp": 18000000,
+      "hmrc_operational_cost_gbp": 65000000
+    }
   },
   {
     "title": "Creative industries tax relief consolidation",
@@ -77,7 +131,13 @@
     "category": "ECONOMIC",
     "requested_by": "hmrc-business-tax",
     "affected_population": "Creative industry companies (~5,500 claimants)",
-    "tags": ["creative-industries", "tax-relief", "consolidation", "expenditure-credit"]
+    "tags": ["creative-industries", "tax-relief", "consolidation", "expenditure-credit"],
+    "known_costs": {
+      "exchequer_impact_gbp": -95000000,
+      "business_cost_oneoff_gbp": 12000000,
+      "business_cost_ongoing_gbp": 3000000,
+      "hmrc_operational_cost_gbp": 7000000
+    }
   },
   {
     "title": "Gender pay gap reporting through PAYE data",
@@ -85,7 +145,13 @@
     "category": "EQUALITIES",
     "requested_by": "hmrc-data-analytics",
     "affected_population": "UK employers with 50+ employees (~50,000)",
-    "tags": ["gender-pay-gap", "paye", "rti-data", "employer-reporting"]
+    "tags": ["gender-pay-gap", "paye", "rti-data", "employer-reporting"],
+    "known_costs": {
+      "exchequer_impact_gbp": 0,
+      "business_cost_oneoff_gbp": 8000000,
+      "business_cost_ongoing_gbp": 2500000,
+      "hmrc_operational_cost_gbp": 14000000
+    }
   },
   {
     "title": "Disability-related tax credits simplification",
@@ -93,6 +159,12 @@
     "category": "EQUALITIES",
     "requested_by": "hmrc-customer-strategy",
     "affected_population": "Disabled taxpayers eligible for tax allowances (~3,200,000)",
-    "tags": ["disability", "simplification", "data-sharing", "dwp-integration"]
+    "tags": ["disability", "simplification", "data-sharing", "dwp-integration"],
+    "known_costs": {
+      "exchequer_impact_gbp": -450000000,
+      "business_cost_oneoff_gbp": 0,
+      "business_cost_ongoing_gbp": 0,
+      "hmrc_operational_cost_gbp": 18000000
+    }
   }
 ]
