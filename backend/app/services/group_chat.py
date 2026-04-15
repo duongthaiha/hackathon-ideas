@@ -144,14 +144,39 @@ async def run_group_chat(
         sme_agents = create_sme_agents(client)
         impact_manager = create_impact_manager(client)
 
-        participants = list(sme_agents.values())
+        # All agents participate: Impact Manager + 5 SMEs
+        all_agents = [impact_manager] + list(sme_agents.values())
+        agent_names = [a.name for a in all_agents]
+
+        def speaker_selector(state) -> str:
+            """Route conversation through SMEs then back to Impact Manager."""
+            round_idx = state.current_round
+            # Round 0: ImpactManager introduces
+            # Round 1: FinanceSME
+            # Round 2: NetworkSME
+            # Round 3: DataSME
+            # Round 4: SecuritySME
+            # Round 5: LegalSME
+            # Round 6+: ImpactManager synthesises
+            order = [
+                "ImpactManager",
+                "FinanceSME",
+                "NetworkSME",
+                "DataSME",
+                "SecuritySME",
+                "LegalSME",
+                "ImpactManager",
+            ]
+            if round_idx < len(order):
+                return order[round_idx]
+            return "ImpactManager"
 
         workflow = GroupChatBuilder(
-            participants=participants,
-            orchestrator_agent=impact_manager,
+            participants=all_agents,
+            selection_func=speaker_selector,
             termination_condition=lambda msgs: sum(
                 1 for m in msgs if m.role == "assistant"
-            ) >= 12,
+            ) >= 8,
         ).build()
 
         session.workflow = workflow
