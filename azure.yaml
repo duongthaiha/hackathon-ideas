@@ -9,12 +9,8 @@ services:
     project: ./backend
     language: python
     host: containerapp
-    docker:
-      context: ./backend
 
   frontend:
     project: ./frontend
     language: js
     host: containerapp
-    docker:
-      context: ./frontend
