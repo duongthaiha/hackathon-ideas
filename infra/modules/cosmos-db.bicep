@@ -76,6 +76,23 @@ resource historicalDataContainer 'Microsoft.DocumentDB/databaseAccounts/sqlDatab
   }
 }
 
+@description('Container for storing multi-turn chat conversations per assessment.')
+resource conversationsContainer 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2023-04-15' = {
+  parent: database
+  name: 'conversations'
+  properties: {
+    resource: {
+      id: 'conversations'
+      partitionKey: {
+        paths: [
+          '/assessment_id'
+        ]
+        kind: 'Hash'
+      }
+    }
+  }
+}
+
 @description('The endpoint of the Cosmos DB account.')
 output accountEndpoint string = cosmosAccount.properties.documentEndpoint
 

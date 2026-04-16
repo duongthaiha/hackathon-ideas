@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 
 from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 
@@ -9,8 +8,9 @@ from app.models.assessment import Assessment
 from app.routers.assessments import assessments_store
 from app.services.group_chat import (
     ChatMessage,
+    continue_group_chat,
     get_or_create_session,
-    get_session,
+    reset_session,
     run_group_chat,
     send_user_message,
 )
@@ -29,9 +29,7 @@ def _find_assessment(assessment_id: str) -> Assessment:
 async def get_chat_history(assessment_id: str) -> list[dict]:
     """Get the chat history for an assessment."""
     _find_assessment(assessment_id)  # verify it exists
-    session = get_session(assessment_id)
-    if not session:
-        return []
+    session = get_or_create_session(assessment_id)
     return [m.to_dict() for m in session.messages]
 
 
@@ -57,8 +55,12 @@ async def websocket_chat(websocket: WebSocket, assessment_id: str):
     """WebSocket endpoint for real-time group chat streaming.
 
     Protocol:
-    - Server sends JSON messages: {"role": "agent"|"system", "author": "...", "content": "..."}
-    - Client sends JSON messages: {"type": "start"} to begin chat, {"type": "message", "content": "..."} for user input
+    - Server sends JSON: {"role": "...", "author": "...", "content": "..."}
+    - Client sends JSON messages:
+        {"type": "start"} to begin initial chat
+        {"type": "message", "content": "..."} for user follow-ups (triggers agent response)
+        {"type": "reset"} to clear and start over
+        {"type": "ping"} for keep-alive
     """
     await websocket.accept()
 
@@ -70,13 +72,15 @@ async def websocket_chat(websocket: WebSocket, assessment_id: str):
             break
 
     if not assessment:
-        await websocket.send_json({"role": "system", "author": "System", "content": "Assessment not found"})
+        await websocket.send_json({
+            "role": "system", "author": "System", "content": "Assessment not found",
+        })
         await websocket.close()
         return
 
     session = get_or_create_session(assessment_id)
 
-    # Send existing history
+    # Send existing history (from memory or Cosmos DB)
     for msg in session.messages:
         await websocket.send_json(msg.to_dict())
 
@@ -106,10 +110,29 @@ async def websocket_chat(websocket: WebSocket, assessment_id: str):
 
             elif msg_type == "message":
                 content = data.get("content", "").strip()
-                if content:
-                    user_msg = await send_user_message(
-                        assessment_id, content, on_message=on_message
+                if not content:
+                    continue
+
+                if session.is_running:
+                    # If agents are currently responding, just add the message
+                    await send_user_message(assessment_id, content, on_message=on_message)
+                elif session.initial_round_done:
+                    # Initial round is done — trigger a follow-up agent round
+                    asyncio.create_task(
+                        continue_group_chat(assessment, content, on_message=on_message)
                     )
+                else:
+                    # No initial round yet — just store the message
+                    await send_user_message(assessment_id, content, on_message=on_message)
+
+            elif msg_type == "reset":
+                reset_session(assessment_id)
+                session = get_or_create_session(assessment_id)
+                await websocket.send_json({
+                    "role": "system",
+                    "author": "System",
+                    "content": "Chat has been reset. Click Start Assessment Chat to begin again.",
+                })
 
             elif msg_type == "ping":
                 await websocket.send_json({"role": "system", "author": "System", "content": "pong"})

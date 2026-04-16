@@ -486,6 +486,26 @@ body {
   margin-bottom: 0.5rem;
 }
 
+.chat-reset-btn {
+  margin-left: 0.5rem;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #f9fafb;
+  color: #374151;
+  cursor: pointer;
+}
+
+.chat-reset-btn:hover:not(:disabled) {
+  background: #e5e7eb;
+}
+
+.chat-reset-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .chat-input-row {
   display: flex;
   gap: 0.5rem;

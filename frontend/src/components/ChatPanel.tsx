@@ -45,6 +45,7 @@ export default function ChatPanel({ assessment }: ChatPanelProps) {
   const [input, setInput] = useState("");
   const [isConnected, setIsConnected] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
+  const [isIdle, setIsIdle] = useState(false);
   const wsRef = useRef<WebSocket | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -68,11 +69,20 @@ export default function ChatPanel({ assessment }: ChatPanelProps) {
       const msg: ChatMessage = JSON.parse(event.data);
       setMessages((prev) => [...prev, msg]);
 
-      if (msg.role === "system" && msg.content.includes("Group chat started")) {
+      if (msg.role === "system" && msg.content.includes("started")) {
         setIsRunning(true);
+        setIsIdle(false);
       }
-      if (msg.role === "system" && msg.content.includes("completed")) {
+      if (msg.role === "system" && (msg.content.includes("complete") || msg.content.includes("completed"))) {
         setIsRunning(false);
+        setIsIdle(true);
+      }
+      if (msg.role === "system" && msg.content.includes("Error")) {
+        setIsRunning(false);
+      }
+      if (msg.role === "system" && msg.content.includes("reset")) {
+        setIsRunning(false);
+        setIsIdle(false);
       }
     };
 
@@ -95,10 +105,42 @@ export default function ChatPanel({ assessment }: ChatPanelProps) {
     };
   }, [connect]);
 
+  // If history is loaded on connect, mark as idle
+  useEffect(() => {
+    if (messages.length > 0 && !isRunning) {
+      const hasCompletionMsg = messages.some(
+        (m) => m.role === "system" && (m.content.includes("complete") || m.content.includes("completed"))
+      );
+      if (hasCompletionMsg) {
+        setIsIdle(true);
+      }
+    }
+  }, [messages.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const startChat = () => {
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       setMessages([]);
       wsRef.current.send(JSON.stringify({ type: "start" }));
+      // Auto-send the initial user message after a brief delay to let the session initialize
+      setTimeout(() => {
+        if (wsRef.current?.readyState === WebSocket.OPEN) {
+          wsRef.current.send(
+            JSON.stringify({
+              type: "message",
+              content: "Use the data provided start the estimate the impact",
+            })
+          );
+        }
+      }, 500);
+    }
+  };
+
+  const resetChat = () => {
+    if (wsRef.current?.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ type: "reset" }));
+      setMessages([]);
+      setIsRunning(false);
+      setIsIdle(false);
     }
   };
 
@@ -124,6 +166,16 @@ export default function ChatPanel({ assessment }: ChatPanelProps) {
         <div className="chat-status">
           <span className={`status-dot ${isConnected ? "connected" : "disconnected"}`} />
           {isConnected ? "Connected" : "Disconnected"}
+          {messages.length > 0 && (
+            <button
+              className="btn-reset chat-reset-btn"
+              onClick={resetChat}
+              disabled={!isConnected}
+              title="Reset chat"
+            >
+              🔄 Reset
+            </button>
+          )}
         </div>
       </div>
 
@@ -159,7 +211,7 @@ export default function ChatPanel({ assessment }: ChatPanelProps) {
       </div>
 
       <div className="chat-input-area">
-        {!isRunning && messages.length === 0 && (
+        {!isRunning && !isIdle && messages.length === 0 && (
           <button
             className="btn-primary chat-start-btn"
             onClick={startChat}
@@ -177,8 +229,10 @@ export default function ChatPanel({ assessment }: ChatPanelProps) {
             onKeyDown={handleKeyDown}
             placeholder={
               isRunning
-                ? "Add info or answer questions..."
-                : "Type a message..."
+                ? "Agents are responding... add context if needed"
+                : isIdle
+                  ? "Ask a follow-up question..."
+                  : "Type a message..."
             }
             disabled={!isConnected}
             className="chat-input"
